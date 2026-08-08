@@ -23,6 +23,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!address) return;
+    const walletAddress = address; // non-null copy so TypeScript doesn't complain inside the async closure
 
     async function load() {
       setLoading(true);
@@ -40,7 +41,7 @@ export default function DashboardPage() {
           const currentOwner: string = await nft.ownerOf(id).catch(() => null);
           const listing = await marketplace.getListing(NFT_ADDRESS, id);
 
-          if (currentOwner?.toLowerCase() === address.toLowerCase()) {
+          if (currentOwner?.toLowerCase() === walletAddress.toLowerCase()) {
             const tokenUri: string = await nft.tokenURI(id);
             ownedResults.push({ tokenId: id, tokenUri, listed: listing.active, price: listing.price });
           }
@@ -50,8 +51,8 @@ export default function DashboardPage() {
           // simple heuristic without needing a Sold-event indexer.
           if (
             !listing.active &&
-            listing.seller?.toLowerCase() === address.toLowerCase() &&
-            currentOwner?.toLowerCase() !== address.toLowerCase()
+            listing.seller?.toLowerCase() === walletAddress.toLowerCase() &&
+            currentOwner?.toLowerCase() !== walletAddress.toLowerCase()
           ) {
             soldResults.push({ tokenId: id, price: listing.price });
           }
